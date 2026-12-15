@@ -10,8 +10,6 @@ import { timingMiddleware } from './middleware/timing';
 import { KeepAliveService } from './services/keep-alive.service';
 import userRoutes from './routes/user.routes';
 
-connectDB(); 
-
 const app = express();
 const PORT = process.env.PORT ?? 4000;
 
@@ -73,13 +71,20 @@ app.get('/', (req, res) => {
   res.send('🚀 API del portafolio corriendo correctamente.');
 });
 
-server.listen(PORT, () => {
-  console.log(`Servidor con sockets escuchando en el puerto ${PORT}`);
+const start = async () => {
+  // Esperar a MongoDB antes de aceptar conexiones (bufferCommands: false)
+  await connectDB();
 
-  // Iniciar servicios de keep-alive
-  const keepAliveService = KeepAliveService.getInstance();
-  keepAliveService.startMongoDBKeepAlive();
-  keepAliveService.startHealthCheck();
-  
-  console.log('Keep-alive services started');
-});
+  server.listen(PORT, () => {
+    console.log(`Servidor con sockets escuchando en el puerto ${PORT}`);
+
+    // Iniciar servicios de keep-alive
+    const keepAliveService = KeepAliveService.getInstance();
+    keepAliveService.startMongoDBKeepAlive();
+    keepAliveService.startHealthCheck();
+
+    console.log('Keep-alive services started');
+  });
+};
+
+start();
