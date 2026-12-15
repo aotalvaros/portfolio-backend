@@ -1,8 +1,21 @@
 import mongoose from 'mongoose';
 
 export const connectDB = async (): Promise<void> => {
+  // Registrar listeners antes de conectar para capturar también la conexión inicial
+  mongoose.connection.on('connected', () => {
+    console.log(`✅ MongoDB Connected: ${mongoose.connection.host}`);
+  });
+
+  mongoose.connection.on('error', (err) => {
+    console.error('❌ MongoDB Connection Error:', err);
+  });
+
+  mongoose.connection.on('disconnected', () => {
+    console.log('🔌 MongoDB Disconnected');
+  });
+
  try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI!, {
+    await mongoose.connect(process.env.MONGODB_URI!, {
       // Pool de conexiones optimizado
       maxPoolSize: 10, // Máximo 10 conexiones concurrentes
       minPoolSize: 2,  // Mínimo 2 conexiones siempre activas
@@ -19,22 +32,6 @@ export const connectDB = async (): Promise<void> => {
       // Compresión para reducir tráfico de red
       compressors: ['zlib'],
     });
-    
-    // Event listeners para monitoreo
-    mongoose.connection.on('connected', () => {
-      console.log('✅ MongoDB Connected successfully');
-    });
-
-    mongoose.connection.on('error', (err) => {
-      console.error('❌ MongoDB Connection Error:', err);
-    });
-
-    mongoose.connection.on('disconnected', () => {
-      console.log('🔌 MongoDB Disconnected');
-    });
-    
-    console.log(`🚀 MongoDB Connected: ${conn.connection.host}`);
-    
   } catch (error) {
     console.error('💥 MongoDB connection failed:', error);
     process.exit(1);
