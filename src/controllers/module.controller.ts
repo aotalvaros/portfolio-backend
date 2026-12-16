@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { ModuleStatus } from '../models/moduleStatus.model';
 import { getIO } from '../sockets';
 import { cache } from '../utils/cache';
@@ -34,9 +35,10 @@ export const toggleModuleStatus = async (req: AuthenticatedRequest, res: Respons
         isActive: { $not: '$isActive' },
         isBlocked: { $not: '$isBlocked' },
         lastModifiedAt: new Date(),
-        lastModifiedBy: userId
+        // Los pipelines no pasan por el casting de Mongoose: convertir a ObjectId explícitamente
+        lastModifiedBy: new Types.ObjectId(userId)
       }}],
-      { new: true, lean: true }
+      { returnDocument: 'after', lean: true, updatePipeline: true }
     ).populate('lastModifiedBy', 'name email');
 
     if (!module) {
