@@ -23,7 +23,23 @@ const userSchema = new mongoose.Schema({
   blockedAt: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now },
   isVerified: { type: Boolean, default: false },
-  refreshToken: { type: String }
+  // Una entrada por dispositivo; solo se guarda el hash del refresh token.
+  sessions: {
+    type: [
+      {
+        _id: false,
+        tokenHash: { type: String, required: true },
+        expiresAt: { type: Date, required: true },
+        previousHash: { type: String, default: null },
+        rotatedAt: { type: Date, default: null },
+      },
+    ],
+    default: [],
+    select: false,
+  },
 }, { timestamps: true });
+
+userSchema.index({ 'sessions.tokenHash': 1 });
+userSchema.index({ 'sessions.previousHash': 1 });
 
 export const User = mongoose.model('User', userSchema);

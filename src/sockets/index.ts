@@ -1,13 +1,14 @@
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { ModuleStatus } from '../models/moduleStatus.model';
+import { getAllowedOrigins } from '../config/cors';
 
 let io: SocketIOServer;
 
 export const initSocket = (server: HttpServer) => {
   io = new SocketIOServer(server, {
     cors: {
-      origin: process.env.PORT ?? "http://localhost:4000",
+      origin: getAllowedOrigins(),
     },
   });
 
