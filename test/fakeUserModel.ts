@@ -63,9 +63,13 @@ export const UserModel = {
     if (user) Object.assign(user, update);
     return user ?? null;
   }),
-  updateOne: vi.fn(async (filter: Record<string, unknown>, update: { $pull?: { sessions?: { tokenHash: string } } }) => {
+  updateOne: vi.fn(async (
+    filter: Record<string, unknown>,
+    update: { $set?: Partial<FakeUser>; $pull?: { sessions?: { tokenHash: string } } },
+  ) => {
     const user = users.find((u) => matches(u, filter));
     const pull = update.$pull?.sessions?.tokenHash;
+    if (user && update.$set) Object.assign(user, update.$set);
     if (user && pull) user.sessions = user.sessions.filter((s) => s.tokenHash !== pull);
     return { matchedCount: user ? 1 : 0 };
   }),

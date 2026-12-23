@@ -32,15 +32,13 @@ export const refreshToken = async (req: Request, res: Response): Promise<void> =
     const others = sessions.filter((s) => s.tokenHash !== hash);
 
     if (user.isBlocked || current.expiresAt.getTime() <= now) {
-      user.set('sessions', others);
-      await user.save();
+      await User.updateOne({ _id: user._id }, { $set: { sessions: others } });
       res.status(401).json({ error: INVALID_REFRESH });
       return;
     }
 
     const rotated = addSession(others, hash);
-    user.set('sessions', rotated.sessions);
-    await user.save();
+    await User.updateOne({ _id: user._id }, { $set: { sessions: rotated.sessions } });
     res.json({ token: signAccessToken(user), refreshToken: rotated.refreshToken });
     return;
   }
@@ -57,8 +55,10 @@ export const refreshToken = async (req: Request, res: Response): Promise<void> =
     }
 
     // Token viejo reutilizado: posible robo, se cierra esa sesión.
-    rotatedFrom.set('sessions', sessions.filter((s) => s !== successor));
-    await rotatedFrom.save();
+    await User.updateOne(
+      { _id: rotatedFrom._id },
+      { $set: { sessions: sessions.filter((s) => s !== successor) } },
+    );
   }
 
   res.status(401).json({ error: INVALID_REFRESH });

@@ -35,8 +35,9 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 
   const { refreshToken, sessions } = addSession(user.sessions as unknown as Session[]);
-  user.set('sessions', sessions);
-  await user.save();
+  // Solo se escribe el campo sessions: datos antiguos del usuario que no
+  // cumplan el esquema no deben impedir el inicio de sesión.
+  await User.updateOne({ _id: user._id }, { $set: { sessions } });
 
   res.status(200).json({
     token: signAccessToken(user),

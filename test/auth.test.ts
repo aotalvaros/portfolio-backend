@@ -41,7 +41,23 @@ describe('auth', () => {
       expect(user.sessions[0].tokenHash).toBe(hashToken(res.body.refreshToken));
       expect(JSON.stringify(user.sessions)).not.toContain(res.body.refreshToken);
       expect(user.sessions[0].expiresAt.getTime()).toBeGreaterThan(Date.now() + REFRESH_TOKEN_TTL_MS - 5000);
-      expect(user.save).toHaveBeenCalled();
+      // Solo se escribe el campo sessions, sin validar el resto del documento.
+      expect(UserModel.updateOne).toHaveBeenCalledWith({ _id: user._id }, { $set: { sessions: user.sessions } });
+      expect(user.save).not.toHaveBeenCalled();
+    });
+
+    it('lets a user with legacy data that fails full validation log in and refresh', async () => {
+      const email = uniqueEmail();
+      const user = addUser({ email, permissions: '[ {} ]' });
+      user.save.mockRejectedValue(new Error('User validation failed'));
+
+      const res = await login(email, 'Secret123');
+      expect(res.status).toBe(200);
+      expect(user.sessions[0].tokenHash).toBe(hashToken(res.body.refreshToken));
+
+      const renewed = await refresh(res.body.refreshToken);
+      expect(renewed.status).toBe(200);
+      expect(user.sessions[0].tokenHash).toBe(hashToken(renewed.body.refreshToken));
     });
 
     it('normalizes the email', async () => {
