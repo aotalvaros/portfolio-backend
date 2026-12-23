@@ -16,7 +16,7 @@ const passwordPolicy = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 const sanitizeUserResponse = (user: any) => {
   const safeUser = user.toObject ? user.toObject() : user;
-  const { password, refreshToken, ...rest } = safeUser;
+  const { password, refreshToken, sessions, ...rest } = safeUser;
 
   return {
     ...rest,
@@ -164,6 +164,8 @@ export const blockUser = async (req: AuthenticatedRequest, res: Response): Promi
     targetUser.isBlocked = Boolean(desiredState);
     targetUser.blockedBy = (desiredState ? actorId : null) as any;
     targetUser.blockedAt = (desiredState ? new Date() : null) as any;
+    // Al bloquear se cierran todas sus sesiones (no podrá renovar el token).
+    if (desiredState) targetUser.set('sessions', []);
     await targetUser.save();
 
     res.json({
@@ -188,7 +190,7 @@ export const getProfile = async (req: Request, res: Response): Promise<void> => 
     const { id } = (req as AuthenticatedRequest).user!;
 
     const user = await User.findById(id)
-      .select('-password -refreshToken')
+      .select('-password -refreshToken -sessions')
       .populate('createdBy', 'name email');
 
     if (!user) {
@@ -273,6 +275,8 @@ export const updatePassword = async (req: Request, res: Response): Promise<void>
       password: hashedPassword,
       mustChangePassword: false,
       passwordChangedAt: new Date(),
+      // Cambiar la contraseña cierra todas las sesiones abiertas.
+      sessions: [],
     });
 
     res.json({

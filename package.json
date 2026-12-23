@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
+    "test": "vitest run",
     "start": "node dist/index.js",
     "migrate:module-status": "ts-node src/scripts/migrateModuleStatus.ts",
     "migrate:add-category": "ts-node src/scripts/addCategoryToModules.ts"
@@ -36,9 +37,12 @@
     "@types/node": "^22.15.17",
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^6.4.17",
+    "@types/supertest": "^7.2.1",
     "nodemon": "^3.1.11",
+    "supertest": "^7.3.2",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }
