@@ -56,6 +56,11 @@ const query = <T>(result: T) => ({
 });
 
 export const UserModel = {
+  find: vi.fn(() => query([...users])),
+  exists: vi.fn(async (filter: Record<string, unknown>) => {
+    const user = users.find((u) => matches(u, filter));
+    return user ? { _id: user._id } : null;
+  }),
   findOne: vi.fn((filter: Record<string, unknown>) => query(users.find((u) => matches(u, filter)) ?? null)),
   findById: vi.fn((id: string) => query(users.find((u) => u._id === id) ?? null)),
   findByIdAndUpdate: vi.fn(async (id: string, update: Record<string, unknown>) => {
