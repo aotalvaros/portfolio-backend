@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
-import 'dotenv/config'; 
+import 'dotenv/config';
+import { escapeHtml } from '../utils/escapeHtml';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -9,10 +10,11 @@ export async function sendContactEmail(name: string, email: string, message: str
       from: 'onboarding@resend.dev',
       to: ['portafolioandr3so7alvaro@gmail.com'],
       subject: 'Nuevo mensaje desde el portafolio ✉️',
+      // Todo lo que escribe el visitante se escapa: no debe poder inyectar HTML en el correo.
       html: `
-        <p><strong>Nombre:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Mensaje:</strong><br/>${message}</p>
+        <p><strong>Nombre:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Mensaje:</strong><br/>${escapeHtml(message).replace(/\r?\n/g, '<br/>')}</p>
       `,
     });
 
